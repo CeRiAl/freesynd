@@ -55,6 +55,8 @@ class MissionBriefing {
 
     //! Loads briefing from the given file
     bool loadBriefing(uint8 * missData, int size);
+    void loadKoreanText(int mission);
+    bool usesUtf8() const { return utf8_; }
     //! Init the minimap and minimap overlay
     void init_minimap(Map *p_map, LevelData::LevelDataAll &level_data);
 
@@ -109,6 +111,7 @@ class MissionBriefing {
     /*! Briefing text is stored in an array. Each entry is the text for
      * the current level of information.*/
     std::string a_briefing_[MAX_INFOS];
+    bool utf8_ = false;
     /*! The total number of available infos.*/
     int i_nb_infos_;
     /*! An array of prices for each available informations for the mission.*/

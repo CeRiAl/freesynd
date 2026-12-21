@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <assert.h>
 #include "app.h"
+#include <algorithm>
 #include "utils/file.h"
 #include "briefmenu.h"
 #include "menus/gamemenuid.h"
@@ -37,7 +38,6 @@ const int BriefMenu::kMiniMapScreenX = 504;
 const int BriefMenu::kMiniMapScreenY = 220;
 const int BriefMenu::kMiniMapWidth = 120;
 const int BriefMenu::kMiniMapHeight = 120;
-const int BriefMenu::kMaxLinePerPage = 14;
 
 #if 0
 #define EXECUTION_SPEED_TIME
@@ -55,7 +55,7 @@ BriefMenu::BriefMenu(MenuManager * m)
     registerHotKey(KFC_LEFT, prevButId_);
 
     // Accept button
-    addOption(17, 347, 128, 25, "#MENU_ACC_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdSelect);
+    addOption(17, 347, 128, 25, "#MENU_SQUAD_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdSelect);
     // Map button
     addOption(148, 347, 99, 25, "#BRIEF_MAP", FontManager::SIZE_2, fs_game_menus::kMenuIdMap);
     // Main menu button
@@ -64,18 +64,16 @@ BriefMenu::BriefMenu(MenuManager * m)
     // Money
     txtMoneyId_ = addStatic(500, 87, 127, "0", FontManager::SIZE_2, true);     // textfield
     // Info
-    infosButId_ = addOption(500, 118, 127, 10, "#BRIEF_INFO", FontManager::SIZE_2); // info button
+    infosButId_ = addOption(500, 110, 127, 24, "#BRIEF_INFO", FontManager::SIZE_2);
     txtInfoId_ = addStatic(500, 140, 127, "0", FontManager::SIZE_2, true);
     // Enhancement
-    enhButId_ = addOption(500, 169, 127, 10, "#BRIEF_ENH", FontManager::SIZE_2);
+    enhButId_ = addOption(500, 162, 127, 24, "#BRIEF_ENH", FontManager::SIZE_2);
     txtEnhId_ = addStatic(500, 195, 127, "0", FontManager::SIZE_2, true);
 
-    a_page_ = new std::string[kMaxLinePerPage];
+    linesPerPage_ = g_Ctx.currLanguage() == AppContext::KOREAN ? 12 : 14;
 }
 
 BriefMenu::~BriefMenu() {
-    delete [] a_page_;
-    a_page_ = NULL;
 }
 
 void BriefMenu::handleTick(int elapsed)
@@ -185,12 +183,32 @@ void BriefMenu::redrawBriefing() {
 }
 
 /*!
- * Draws the text stored in the a_page field.
+ * Draw the current page, distinguishing the objective and intelligence labels.
  */
 void BriefMenu::render_briefing_text() {
-    for (int i = 0; i < kMaxLinePerPage; i++) {
-        getMenuFont(FontManager::SIZE_2)->
-            drawTextCp437(24, 88 + i * 16, a_page_[i].c_str(), true);
+    MenuFont *font = getMenuFont(FontManager::SIZE_2);
+    for (int i = 0; i < linesPerPage_ && start_line_ + i < (int)lines_.size(); i++) {
+        const std::string &line = lines_[start_line_ + i];
+        if (!p_briefing_->usesUtf8()) {
+            font->drawTextCp437(24, 88 + i * 16, line.c_str(), true);
+            continue;
+        }
+        const int y = 88 + i * 19;
+        const size_t colon = line.find(':');
+        if (colon == std::string::npos) {
+            font->drawText(24, y, line.c_str(), start_line_ + i != 0);
+        } else {
+            std::string label = line.substr(0, colon + 1);
+            font->drawText(24, y, label.c_str(), false);
+            font->drawText(24 + font->textWidth(label.c_str(), false), y,
+                           line.c_str() + label.size(), true);
+        }
+    }
+    if (p_briefing_->usesUtf8() && (int)lines_.size() > linesPerPage_) {
+        char page[32];
+        snprintf(page, sizeof(page), "%d / %d", start_line_ / linesPerPage_ + 1,
+                 (int)(lines_.size() + linesPerPage_ - 1) / linesPerPage_);
+        getMenuFont(FontManager::SIZE_1)->drawText(24, 320, page, true);
     }
 }
 
@@ -213,12 +231,25 @@ bool BriefMenu::read_next_word(std::string & brief, std::string & line)
         }
     } while ((idx < brief.size()) && (last_char != ' ' && last_char != '\n'));
 
-    if (getMenuFont(FontManager::SIZE_2)->textWidth(new_line.c_str(), true) > 470) {
+    MenuFont *font = getMenuFont(FontManager::SIZE_2);
+    const bool dos = !p_briefing_->usesUtf8();
+    if (font->textWidth(new_line.c_str(), dos) > 470) {
+        if (line.empty()) {
+            // Long unbroken words must make progress without splitting a syllable.
+            while (idx > 1 && font->textWidth(new_line.c_str(), dos) > 470) {
+                --idx;
+                while (!dos && idx && (brief[idx] & 0xc0) == 0x80) --idx;
+                new_line.resize(idx);
+            }
+            line.swap(new_line);
+            brief.erase(0, idx);
+            return true;
+        }
         // space added to end of word will produce wrong width,
         // we remove it and check again
         if (last_char == ' ') {
             new_line.erase(new_line.size() - 1, 1);
-            if (getMenuFont(FontManager::SIZE_2)->textWidth(new_line.c_str(), true) > 470)
+            if (font->textWidth(new_line.c_str(), dos) > 470)
                 // new line is too big so we can add the line as it is
                 return true;
         } else
@@ -243,41 +274,33 @@ bool BriefMenu::read_next_word(std::string & brief, std::string & line)
  * Called when next or previous button was clicked or when info was bought.
  * Updates the array of lines to be displayed.
  */
-void BriefMenu::update_briefing_text()
+void BriefMenu::update_briefing_text(bool showNewInfo)
 {
-    int line_count = 0;
-
-    // first, clear array
-    for (int i = 0; i < kMaxLinePerPage; i++) {
-        a_page_[i].erase();
-    }
-
-    for (int lvl = 0; lvl <= g_Session.getSelectedBlock().infoLevel; lvl++) {
+    lines_.clear();
+    int level = std::min<int>(g_Session.getSelectedBlock().infoLevel, p_briefing_->nb_infos());
+    for (int lvl = 0; lvl <= level; lvl++) {
         std::string brief(p_briefing_->briefing(lvl));
         std::string line;
-
-        while (brief.size() != 0 &&
-                line_count <= (start_line_ + kMaxLinePerPage)) {
-            bool add = read_next_word(brief, line);
-
-            if (add) {
-                // first line should not be empty
-                if (line_count % kMaxLinePerPage == 0 && line.size() == 0) {
-                    continue;
-                }
-                if (line_count >= start_line_ && line_count < (start_line_ + kMaxLinePerPage)) {
-                    a_page_[line_count - start_line_].assign(line);
-                }
-                line_count++;
-                line.erase();
-            }
+        if (p_briefing_->usesUtf8()) {
+            // Keep a section label with at least one following line.
+            if ((int)lines_.size() % linesPerPage_ == linesPerPage_ - 1)
+                lines_.emplace_back();
+            if (showNewInfo && lvl == level)
+                start_line_ = lines_.size() / linesPerPage_ * linesPerPage_;
+        }
+        while (!brief.empty()) {
+            if (!read_next_word(brief, line)) continue;
+            if (line.empty() && lines_.size() % linesPerPage_ == 0) continue;
+            lines_.push_back(line);
+            line.clear();
         }
     }
+    while (!lines_.empty() && lines_.back().empty()) lines_.pop_back();
 
     // Previous button is visible only if not on the first page
     getOption(prevButId_)->setVisible(start_line_ != 0);
     // Next button is visible only if there are line after the lines currently displayed
-    getOption(nextButId_)->setVisible(line_count >= (start_line_ + kMaxLinePerPage));
+    getOption(nextButId_)->setVisible((int)lines_.size() > start_line_ + linesPerPage_);
     redrawBriefing();
 }
 
@@ -329,7 +352,7 @@ void BriefMenu::handleAction(const int actionId, void *ctx, const int modKeys) {
                 getOption(infosButId_)->setWidgetEnabled(false);
                 getStatic(txtInfoId_)->setText("");
             }
-            update_briefing_text();
+            update_briefing_text(true);
         }
     }
 
@@ -357,13 +380,13 @@ void BriefMenu::handleAction(const int actionId, void *ctx, const int modKeys) {
 
     if (actionId == nextButId_) {
         // Next page
-        start_line_ += kMaxLinePerPage;
+        start_line_ += linesPerPage_;
         update_briefing_text();
     }
 
     if (actionId == prevButId_) {
         // Previous page
-        start_line_ -= kMaxLinePerPage;
+        start_line_ -= linesPerPage_;
         update_briefing_text();
     }
 }

@@ -20,9 +20,9 @@ Wars.
 Required Libraries
 ==================
   Freesynd needs the following libraries to build and run :
-    - libSDL-1.2
-    - libSDL_mixer
-    - libSDL_image
+    - SDL2 (2.0.18 or later)
+    - SDL2_mixer
+    - SDL2_image
     - libpng
   
   On Windows, all libraries are released with the game. You don't have to
@@ -125,17 +125,14 @@ Install and Run Freesynd
 
     * Mac
     -----
-    Install CMake from http://www.cmake.org/ .
-    Install SDL.framework from http://www.libsdl.org/download-1.2.php
-    Install SDL_image.framework from http://www.libsdl.org/projects/SDL_image/
-    Install SDL_mixer.framework from http://www.libsdl.org/projects/SDL_mixer/
-    Run: export PATH="$PATH:/Applications/CMake 2.8-4.app/Contents/bin"
-    From the main source folder, run: cmake .
-    Finally, run: make
-    The FreeSynd application will be in the "src" folder.
-	
-	type make install
-	Double-click on the FreeSynd application.
+    Install the build dependencies, for example with Homebrew:
+        brew install cmake sdl2 sdl2_image sdl2_mixer libpng
+    From the main source folder, run:
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        cmake --build build --parallel
+        open build/src/FreeSynd.app
+    Select the original game's DATA folder when prompted. The local build
+    uses the installed libraries. Keep them installed while running it.
 
 
 Configuring FreeSynd
@@ -160,12 +157,17 @@ Run freesynd --help to see usage information.
     * test_data: (true/false) If true, the game will look for Original Syndicate
     Data and test it
     * fullscreen: (true/false) If true, the game will run in fullscreen mode.
+      Toggle with Alt+Enter or Control+Command+F on Mac.
+    * window_scale: Initial scale from 1 to 4 (default 2, 1280x800).
+      Drag the window edges or use Ctrl+Shift+1 through Ctrl+Shift+4
+      (Command+1 through Command+4 on Mac). Presets fit the usable desktop. The 640x400 play area
+      keeps its aspect ratio and unused space is filled with black.
     * play_intro: (true/false) If true, the introduction will be played.
     * freesynd_data_dir: Path to the FreeSynd "data" directory. This parameter
     should have a sensible default. Only set this if you really need to.
     * data_dir: Path to the original Syndicate "DATA" directory. By default,
     this will be the same as freesynd_data_dir.
-    * language: 0:english, 1:français, 2:italiano, 3:deutsch 
+    * language: 0:english, 1:français, 2:italiano, 3:deutsch, 4:한국어
 
   After launch, play_intro will be turned off automatically.
 

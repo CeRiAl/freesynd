@@ -1,5 +1,9 @@
-cmake_minimum_required (VERSION 2.6)
+cmake_minimum_required (VERSION 3.18)
 project (FreeSynd)
+set(CMAKE_CXX_STANDARD 14)
+if (APPLE)
+    enable_language(OBJCXX)
+endif()
 set (FREESYND_VERSION "0.8")
 
 if (WIN32)
@@ -50,20 +54,10 @@ add_definitions (-DSYSTEM_SDL)
 add_definitions (-DPREFIX=\"${DATA_DIR}\")
 
 # Locate libs we depend on directly.
-find_package (SDL)
-if (NOT SDL_FOUND)
-	message (FATAL_ERROR "Unable to locate SDL")
-endif ()
-
-find_package (SDL_image)
-if (NOT SDLIMAGE_FOUND)
-	message (FATAL_ERROR "Unable to locate SDL_image")
-endif ()
-
-find_package (SDL_mixer)
-if (NOT SDLMIXER_FOUND)
-	message (FATAL_ERROR "Unable to locate SDL_mixer")
-endif ()
+find_package(SDL2 2.0.18 REQUIRED CONFIG)
+find_package(SDL2_image REQUIRED CONFIG)
+find_package(SDL2_mixer REQUIRED CONFIG)
+set(FS_LIBS SDL2::SDL2 SDL2_image::SDL2_image SDL2_mixer::SDL2_mixer PNG::PNG)
 
 find_package (PNG)
 if (NOT PNG_FOUND)
@@ -86,7 +80,7 @@ else ()
 endif ()
 
 # Make sure we can include from the libs we found.
-include_directories (${PNG_INCLUDE_DIR} ${SDL_INCLUDE_DIR} ${SDLIMAGE_INCLUDE_DIR} ${SDLMIXER_INCLUDE_DIR})
+include_directories (${PNG_INCLUDE_DIR})
 
 # Build the sources in this subdirectory.
 subdirs (src)

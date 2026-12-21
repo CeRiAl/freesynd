@@ -34,12 +34,15 @@
 #include "core/gamecontroller.h"
 #include "core/gamesession.h"
 #include "system.h"
+#include "appcontext.h"
 #include "gfx/screen.h"
 
 DebriefMenu::DebriefMenu(MenuManager *m) : Menu(m, fs_game_menus::kMenuIdDebrief, fs_game_menus::kMenuIdMain, "mdebrief.dat",
      "mdeout.dat") {
     int y = 35;
-    int right_x = 310;
+    const bool korean = g_Ctx.currLanguage() == AppContext::KOREAN;
+    const int row = korean ? 19 : 14;
+    int right_x = korean ? 200 : 310;
     int left_x = 20;
     std::string str;
 
@@ -49,48 +52,54 @@ DebriefMenu::DebriefMenu(MenuManager *m) : Menu(m, fs_game_menus::kMenuIdDebrief
     addStatic(left_x, y, str.c_str(), FontManager::SIZE_2, true);
     separatorSize_ = getMenuFont(FontManager::SIZE_2)->textWidth(str.c_str(), false);
 
-    y = 118;
+    y = korean ? 124 : 118;
     addStatic(left_x, y, "#DEBRIEF_STATUS", FontManager::SIZE_2, true);
     txtStatusId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_AGENTS", FontManager::SIZE_2, true);
     txtUsedId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_NEW_AGENT", FontManager::SIZE_2, true);
     txtAgentCapturedId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_TIME", FontManager::SIZE_2, true);
     txtTimeId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_AGT_KILLED", FontManager::SIZE_2, true);
     txtAgentKilledId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_CRIM_KILLED", FontManager::SIZE_2, true);
     txtCrimKilledId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_CIV_KILLED", FontManager::SIZE_2, true);
     txtCivilKilledId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_POL_KILLED", FontManager::SIZE_2, true);
     txtPoliceKilledId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_GUARD_KILLED", FontManager::SIZE_2, true);
     txtGardKilledId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_PERSUADED", FontManager::SIZE_2, true);
     txtConvincedId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     addStatic(left_x, y, "#DEBRIEF_HIT", FontManager::SIZE_2, true);
     txtPrecisionId_ = addStatic(right_x, y, "", FontManager::SIZE_2, true);
 
-    y += 20;
+    if (korean) {
+        // Reserve a separate column for research and recovered weapons.
+        left_x = 366;
+        y = 124;
+    } else {
+        y += 20;
+    }
     txtSearchId_ = addStatic(left_x, y, "", FontManager::SIZE_2, true);
     y += 20;
     txtNewWeap1Id_ = addStatic(left_x, y, "", FontManager::SIZE_2, true);
-    y += 14;
+    y += row;
     txtNewWeap2Id_ = addStatic(left_x, y, "", FontManager::SIZE_2, true);
 
-    addOption(16, 346, 129, 25, "#MENU_ACC_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdMap);
+    addOption(16, 346, 129, 25, "#MENU_CONTINUE_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdMap);
     addOption(500, 347,  128, 25, "#MENU_MAIN_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdMain);
 }
 
@@ -131,7 +140,10 @@ void DebriefMenu::updateStatsFields(Mission *pMission) {
     int days = 0;
     int hours = 0;
     g_Session.getDayHourFromPeriod(pStats->missionDuration(), days, hours);
-    getStatic(txtTimeId_)->setTextFormated("#DEBRIEF_TIME_FORMAT", hours, days);
+    if (g_Ctx.currLanguage() == AppContext::KOREAN)
+        getStatic(txtTimeId_)->setTextFormated("#DEBRIEF_TIME_FORMAT", days, hours);
+    else
+        getStatic(txtTimeId_)->setTextFormated("#DEBRIEF_TIME_FORMAT", hours, days);
     getStatic(txtAgentKilledId_)->setTextFormated("%i", pStats->enemyKilled());
     getStatic(txtCrimKilledId_)->setTextFormated("%i", pStats->criminalKilled());
     getStatic(txtCivilKilledId_)->setTextFormated("%i", pStats->civilKilled());

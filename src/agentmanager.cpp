@@ -185,6 +185,8 @@ bool AgentManager::saveToFile(PortableFile &file) {
 }
 
 bool AgentManager::loadFromFile(PortableFile &infile, const FormatVersion& v) {
+    // Rebuild the squad by ID only after restoring all cryo chamber slots.
+    clearSquad();
     nextName_ = infile.read32();
     for (int i=0; i<AgentManager::MAX_AGENT; i++) {
         bool isAgent = infile.read8b();
@@ -283,8 +285,10 @@ bool AgentManager::loadFromFile(PortableFile &infile, const FormatVersion& v) {
                     // if not read, we will corrupt loading
                    infile.read32();
             }
+            agents_.setAt(i, pAgent);
         } else if (agents_.get(i)) {
-            destroyAgentSlot(i);
+            delete agents_.get(i);
+            agents_.setAt(i, NULL);
         }
     }
 

@@ -95,7 +95,8 @@ public:
     //! Save instance to file
     bool saveToFile(PortableFile &file);
     //! Load instance from file
-    bool loadFromFile(PortableFile &infile, EResType type, const FormatVersion& v);
+    bool loadFromFile(PortableFile &infile, EResType type, const FormatVersion& v,
+                      const std::string &weaponName = "");
 protected:
     void init(std::string name, int min);
     void updateProjection();

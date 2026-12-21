@@ -98,8 +98,8 @@ bool Agent::loadFromFile(PortableFile &infile, const FormatVersion& v) {
     male_ = infile.read8b();
     // active
     active_ = infile.read8b();
-    // health
-    // int health = infile.read32();    // FIXME: not used
+    // Health is unused, but the save format still reserves four bytes.
+    infile.read32();
 
     return true;
 }

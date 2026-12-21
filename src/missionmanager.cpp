@@ -79,6 +79,7 @@ MissionBriefing *MissionManager::loadBriefing(int n) {
     char tmp[100];
     // Briefing file depends on the current language
     switch(g_Ctx.currLanguage()) {
+        case AppContext::KOREAN: // Original briefing files are CP437 only.
         case AppContext::ENGLISH:
             sprintf(tmp, MISSION_PATTERN_EN, n);
             break;
@@ -107,6 +108,12 @@ MissionBriefing *MissionManager::loadBriefing(int n) {
         return NULL;
     }
     delete[] data;
+
+    // Keep original prices and unlock order. Only replace the body text
+    // if all levels for this mission are available.
+    if (g_Ctx.currLanguage() == AppContext::KOREAN) {
+        p_mb->loadKoreanText(n);
+    }
 
     // Loads the mission to get the minimap
     LevelData::LevelDataAll level_data;

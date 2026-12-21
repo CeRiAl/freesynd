@@ -27,65 +27,55 @@
 #define SYSTEM_SDL_H
 
 #include <SDL.h>
+#include <string>
 
 #include "keys.h"
 
-//! Implementation of the System interface for SDL.
-/*!
- * This class implements the System interface based on the SDL library.
- *  - Mouse Cursor\n
- *    In order to display colorfull cursors, the SDL cursor display is disabled
- *    and is manually managed by this class.\n
- *    A surface is loaded with a collection of sprites, and every time the 
- *    mouse moves, the corresponding sprite is blit on screen at the
- *    mouse coordinates.\n
- *    If the SDLSystem fails to load the cursor surface, the default SDL cursor
- *    will be used, but not change will affect the cursor, except hide/show.
- */
+//! SDL2 video and input with a fixed logical resolution and a texture cursor.
 class SystemSDL : public System {
 public:
-    SystemSDL(int depth = 32);
-    ~SystemSDL();
+    SystemSDL();
+    ~SystemSDL() override;
 
-    bool initialize(bool fullscreen);
+    bool initialize(bool fullscreen, int scale = 2) override;
+    void setTextInput(bool active) override;
 
-    void updateScreen();
+    void updateScreen() override;
     //! Pumps an event from the event queue
-    bool pumpEvents(FS_Event *pEvtOut);
-    void delay(int msec);
-    int getTicks();
+    bool pumpEvents(FS_Event *pEvtOut) override;
+    void delay(int msec) override;
+    int getTicks() override;
 
-    void setPalette6b3(const uint8 *pal, int cols = 256);
-    void setPalette8b3(const uint8 *pal, int cols = 256);
-    void setColor(uint8 index, uint8 r, uint8 g, uint8 b);
+    void setPalette6b3(const uint8 *pal, int cols = 256) override;
+    void setPalette8b3(const uint8 *pal, int cols = 256) override;
+    void setColor(uint8 index, uint8 r, uint8 g, uint8 b) override;
 
     //! Returns the mouse pointer coordinates
-    int getMousePos(int *x, int *y);
+    int getMousePos(int *x, int *y) override;
 
-    void hideCursor();
-    void showCursor();
-    void useMenuCursor();
-    void usePointerCursor();
-    void usePointerYellowCursor();
-    void useTargetCursor();
-    void useTargetRedCursor();
-    void usePickupCursor();
-    int getKeyModState() {
+    void hideCursor() override;
+    void showCursor() override;
+    void useMenuCursor() override;
+    void usePointerCursor() override;
+    void usePointerYellowCursor() override;
+    void useTargetCursor() override;
+    void useTargetRedCursor() override;
+    void usePickupCursor() override;
+    int getKeyModState() override {
         return keyModState_;
     }
 
 protected:
-    //! Loads the graphic file that contains the cursor sprites.
+    bool createTextures();
     bool loadCursorSprites();
 
     //! Sets the key arguments with some key codes
-    void checkKeyCodes(SDL_keysym sym, Key &key);
+    void checkKeyCodes(SDL_Keysym sym, Key &key);
+    void resizeWindow(int scale);
 
 protected:
     /*! A constant that holds the cursor icon width and height.*/
     static const int CURSOR_WIDTH;
-    int depth_;
-    bool scale_;
     /*! Cursor visibility.*/
     bool cursor_visible_;
     /*! Cursor screen coordinates. */
@@ -97,13 +87,14 @@ protected:
     /*! Current cursor hotspot.*/
     int cursor_hs_y_;
 
-    SDL_Surface *screen_surf_;
-    SDL_Surface *temp_surf_;
-    /*! 
-     * A surface that holds all cursors
-     * images.
-     */
-    SDL_Surface *cursor_surf_;
+    SDL_Window *window_ = nullptr;
+    SDL_Renderer *renderer_ = nullptr;
+    SDL_Texture *frame_ = nullptr;
+    Uint32 palette_[256] = {};
+    bool refresh_ = true;
+    std::string pendingText_;
+    //! Cursor atlas, rendered in the same coordinates as the frame.
+    SDL_Texture *cursor_surf_ = nullptr;
     /*! A rect that identify the part of
      * the cursor surface for the current cursor.*/
     SDL_Rect cursor_rect_;

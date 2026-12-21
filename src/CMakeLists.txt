@@ -85,10 +85,8 @@ set (SOURCES
 	weaponmanager.cpp
 )
 
-if (APPLE AND "${SDL_INCLUDE_DIR}" MATCHES ".framework")
-	# When using the official SDL 1.2 framework for Mac,
-	# you must link in an implementation of SDLmain.
-	set (SOURCES ${SOURCES} SDLMain.m)
+if (APPLE)
+	set (SOURCES ${SOURCES} datafolder.mm)
 endif()
 
 set(HEADERS
@@ -201,7 +199,7 @@ source_group(IA REGULAR_EXPRESSION ia/*)
 
 add_executable (freesynd ${SOURCES} ${HEADERS})
 
-target_link_libraries (freesynd ${PNG_LIBRARIES} ${SDL_LIBRARY} ${SDLIMAGE_LIBRARY} ${SDLMIXER_LIBRARY})
+target_link_libraries (freesynd ${FS_LIBS})
 
 # Use -DBIN_DIR to override binary installation location
 if(NOT BIN_DIR)
@@ -291,7 +289,7 @@ if (BUILD_DEV_TOOLS)
 		system_sdl.cpp
 		${DEV_TOOLS_HEADERS}
 	)
-	target_link_libraries (dump ${PNG_LIBRARIES} ${SDL_LIBRARY} ${SDLIMAGE_LIBRARY} ${SDLMIXER_LIBRARY})
+	target_link_libraries (dump ${FS_LIBS})
 
 	target_compile_definitions (dump PRIVATE EDITOR_)
 else ()
@@ -315,9 +313,17 @@ if (APPLE)
 		MACOSX_BUNDLE_SHORT_VERSION_STRING "${FREESYND_VERSION}"
 		MACOSX_BUNDLE_COPYRIGHT "© 2011 FreeSynd Team"
 	)
-	include (tools/osx.cmake)
-	copy_resource_file (freesynd "Copying icon" ${CMAKE_SOURCE_DIR}/icon/sword.icns)
-	copy_resource_folder (freesynd "Copying data" ${CMAKE_SOURCE_DIR}/data)
-	include_libs (freesynd "Including non-standard OS X libraries")
+	target_link_libraries(freesynd "-framework Cocoa" "-framework CoreServices")
+	if(TARGET dump)
+		target_link_libraries(dump "-framework Cocoa" "-framework CoreServices")
+	endif()
+	file(GLOB_RECURSE game_data CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/*")
+	foreach(resource IN LISTS game_data)
+		file(RELATIVE_PATH relative "${CMAKE_SOURCE_DIR}" "${resource}")
+		get_filename_component(dir "${relative}" DIRECTORY)
+		set_source_files_properties("${resource}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/${dir}")
+	endforeach()
+	set_source_files_properties(../icon/sword.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+	target_sources(freesynd PRIVATE ${game_data} ../icon/sword.icns)
 endif()
 

@@ -341,6 +341,7 @@ public:
     void handleModelChanged();
 
 protected:
+    int rowHeight();
     /*! Lines displayed in the list box.*/
     std::list<std::string> labels_;
     /*! Data that are displayed in the list box.*/
@@ -369,6 +370,7 @@ public:
     //! Callback method to respond to mouse motion event
     void handleMouseMotion(int x, int y, int state, const int modKeys);
 
+    void clearSquadLines();
     void setSquadLine(int squadSlot, unsigned int line);
 
 protected:

@@ -1,0 +1,328 @@
+INTRO_0=도시: 유럽 뉴헤센
+INTRO_1=일자: 신력 85년 1월
+INTRO_2=시각: 18:20
+INTRO_3=신규 요원 충원 필요
+INTRO_4=후보자 포착
+INTRO_5=대상 정보: 남성
+INTRO_6=대상 정보: 신장 185센티미터
+INTRO_7=대상 정보: 체중 70킬로그램
+INTRO_8=판정: 적합
+INTRO_9=대상을 확보하라
+INTRO_10=본부로 복귀하라
+INTRO_11=생체 개조 수술 준비
+INTRO_12=레오나르도 장치 가동
+INTRO_13=인공 팔다리 제작 중
+INTRO_14=수술 완료
+INTRO_15=다형성 고무 피막 도포
+INTRO_16=시스템 점검
+INTRO_17=임무 준비
+INTRO_18=임무 개시
+
+MENU_MAIN_BUT=메뉴
+MENU_ACC_BUT=확인
+MENU_SQUAD_BUT=분대 편성
+MENU_DEPLOY_BUT=출격
+MENU_CONTINUE_BUT=계속
+MENU_CANCEL_BUT=취소
+MENU_LB_EMPTY=비어 있음
+MENU_MODS_BUT=개조
+MENU_EQUIP_BUT=장비
+
+MAIN_TITLE=메인 메뉴
+MAIN_CONF=기업 설정
+MAIN_BEGIN=임무 시작
+MAIN_LOAD_SAVE=저장 및 불러오기
+MAIN_RESET=처음부터 시작
+MAIN_QUIT=게임 종료
+
+CONF_MAIN_MSG=변경할 항목을 선택하세요
+CONF_COL_LOGO_BUT=색상과 로고
+CONF_COL_LOGO_MSG=색상과 로고를 선택하세요
+CONF_COL_TITLE=색상
+CONF_LOGO_TITLE=로고
+CONF_COM_NAME_BUT=기업명
+CONF_COM_NAME_MSG=기업명을 입력하세요
+CONF_YOUR_NAME_BUT=이름
+CONF_YOUR_NAME_MSG=이름을 입력하세요
+CONF_OK_BUT=확인
+
+MAP_BRIEF_BUT=브리핑
+MAP_POP=인구
+MAP_TAX=세수
+MAP_TAX_UNKWN=미확인
+MAP_OWN=지배 세력
+MAP_STAT=민심
+MAP_STAT_VHAPPY=매우 만족
+MAP_STAT_HAPPY=만족
+MAP_STAT_CTNT=보통
+MAP_STAT_UNHAPPY=불만
+MAP_STAT_DISCTNT=매우 불만
+MAP_STAT_REBEL=반란
+
+CNTRY_01=서유럽
+CNTRY_02=극동
+CNTRY_03=몽골
+CNTRY_04=이란
+CNTRY_05=캘리포니아
+CNTRY_06=이라크
+CNTRY_07=인도
+CNTRY_08=북동부 준주
+CNTRY_09=카자흐스탄
+CNTRY_10=동유럽
+CNTRY_11=서호주
+CNTRY_12=캄차카
+CNTRY_13=모잠비크
+CNTRY_14=페루
+CNTRY_15=중부 유럽
+CNTRY_16=그린란드
+CNTRY_17=알래스카
+CNTRY_18=우랄
+CNTRY_19=북부 준주
+CNTRY_20=스칸디나비아
+CNTRY_21=유콘
+CNTRY_22=시베리아
+CNTRY_23=로키산맥
+CNTRY_24=미국 남부
+CNTRY_25=인도네시아
+CNTRY_26=멕시코
+CNTRY_27=자이르
+CNTRY_28=알제리
+CNTRY_29=뉴잉글랜드
+CNTRY_30=아르헨티나
+CNTRY_31=남아프리카
+CNTRY_32=콜로라도
+CNTRY_33=수단
+CNTRY_34=미국 중서부
+CNTRY_35=리비아
+CNTRY_36=베네수엘라
+CNTRY_37=대서양 가속기
+CNTRY_38=아라비아
+CNTRY_39=북서부 준주
+CNTRY_40=케냐
+CNTRY_41=모리타니
+CNTRY_42=뉴펀들랜드
+CNTRY_43=뉴사우스웨일스
+CNTRY_44=콜롬비아
+CNTRY_45=나이지리아
+CNTRY_46=브라질
+CNTRY_47=우루과이
+CNTRY_48=환태평양
+CNTRY_49=파라과이
+CNTRY_50=중국
+
+LDGAME_TITLE=작전 지역 진입 중
+
+BRIEF_TITLE=임무 브리핑
+BRIEF_INFO=정보 구매
+BRIEF_ENH=지도 강화
+BRIEF_MAP=지도
+
+SELECT_TITLE=분대 편성
+SELECT_CRYO_TITLE=냉동 보관실
+SELECT_SUBTITLE=특수 요원 %s
+SELECT_RES_BUT=연구
+SELECT_TEAM_BUT=요원 명단
+SELECT_RELOAD_BUT=탄약 보충
+SELECT_BUY_BUT=구매
+SELECT_SELL_BUT=판매
+SELECT_WPN_COST=가격
+SELECT_WPN_AMMO=장탄수
+SELECT_WPN_RANGE=사거리
+SELECT_WPN_SHOT=한 발 값
+SELECT_WPN_RELOAD=보충비
+
+RES_TITLE=연구개발
+RES_DAMAGE=위력
+RES_RES_BUT=연구 시작
+RES_MIN_FUND_LBL=최소 예산
+RES_MAX_FUND_LBL=최대 예산
+RES_INC_FUND_BUT=증액
+RES_DEC_FUND_BUT=감액
+RES_GRAP_TITLE=연구 중: %s
+
+DEBRIEF_TITLE=작전 결과
+DEBRIEF_SUBTITLE=작전 통계
+DEBRIEF_STATUS=임무 결과
+DEBRIEF_AGENTS=투입 요원
+DEBRIEF_NEW_AGENT=신규 요원
+DEBRIEF_TIME=작전 시간
+DEBRIEF_TIME_FORMAT=%d일 %d시간
+DEBRIEF_AGT_KILLED=적 요원 사살
+DEBRIEF_CRIM_KILLED=범죄자 사살
+DEBRIEF_CIV_KILLED=민간인 사살
+DEBRIEF_POL_KILLED=경찰 사살
+DEBRIEF_GUARD_KILLED=경비원 사살
+DEBRIEF_PERSUADED=포섭 인원
+DEBRIEF_HIT=명중률
+DEBRIEF_NO_BULLET=사격 없음
+DEBRIEF_MIS_FAILED=실패
+DEBRIEF_MIS_COMP=완료
+DEBRIEF_MIS_ABORT=중도 철수
+DEBRIEF_SEARCH=%s 연구 완료
+DEBRIEF_WEAP_FOUND1=새 무기를 연구개발부에
+DEBRIEF_WEAP_FOUND2=인계했습니다
+
+LS_TITLE=저장 및 불러오기
+LS_LOAD_BUT=불러오기
+LS_SAVE_BUT=저장
+LGOUT_TITLE=로그아웃 중
+
+MOD_LEGS_V1=다리 V1
+MOD_LEGS_V1_DESC=금속 의족.
+	서보 유압 장치로
+	더 빠르게
+	이동할 수 있다.
+MOD_LEGS_V2=다리 V2
+MOD_LEGS_V2_DESC=플라스틸 의족.
+	금속보다 가볍고
+	튼튼하다.
+	유압 장치와
+	균형 제어 기능을
+	개선했다.
+MOD_LEGS_V3=다리 V3
+MOD_LEGS_V3_DESC=사이버메시 의족.
+	플라스틸 골격에
+	합성 근섬유를
+	결합했다.
+	고속 이동 중에도
+	반응이 빠르고
+	균형이 뛰어나다.
+MOD_ARMS_V1=팔 V1
+MOD_ARMS_V1_DESC=금속 의수.
+	서보 유압 장치로
+	더 무거운 장비를
+	들 수 있다.
+MOD_ARMS_V2=팔 V2
+MOD_ARMS_V2_DESC=플라스틸 의수.
+	금속보다 가볍고
+	튼튼하다.
+	유압 장치와
+	압력 제어 기능을
+	개선했다.
+MOD_ARMS_V3=팔 V3
+MOD_ARMS_V3_DESC=사이버메시 의수.
+	플라스틸 골격에
+	합성 근섬유를
+	결합했다.
+	촉각을 바탕으로
+	힘을 정밀하게
+	조절할 수 있고
+	무거운 짐도
+	거뜬히 든다.
+MOD_CHEST_V1=흉부 V1
+MOD_CHEST_V1_DESC=금속 흉곽.
+	두꺼운 금속판이
+	내부 장기를
+	보호한다.
+MOD_CHEST_V2=흉부 V2
+MOD_CHEST_V2_DESC=플라스틸 흉곽.
+	금속보다 가볍고
+	튼튼하며 움직임이
+	자유롭다.
+MOD_CHEST_V3=흉부 V3
+MOD_CHEST_V3_DESC=사이버메시 흉곽.
+	저전력 발생기가
+	보호막을 펼쳐
+	내부 장기를
+	보호한다.
+MOD_HEART_V1=심장 V1
+MOD_HEART_V1_DESC=심장 자극기.
+	심박수를 추적해
+	안정적으로
+	유지한다.
+MOD_HEART_V2=심장 V2
+MOD_HEART_V2_DESC=심박 감시 및
+	가속 장치.
+	심박수를 평소의
+	두 배 가까이로
+	높여 호르몬을
+	온몸에 더 빨리
+	전달한다.
+MOD_HEART_V3=심장 V3
+MOD_HEART_V3_DESC=인공 심장.
+	혈액 공급량이
+	일반 심장의
+	세 배에 달한다.
+	자가 진단과
+	수동 제어가
+	가능하다.
+MOD_EYES_V1=눈 V1
+MOD_EYES_V1_DESC=시력 보강 장치.
+	저배율 확대가
+	가능하며 밤에도
+	선명한 시야를
+	제공한다.
+MOD_EYES_V2=눈 V2
+MOD_EYES_V2_DESC=개량형 시각 장치.
+	V1에 표적 포착과
+	거리 측정 기능을
+	추가했다.
+MOD_EYES_V3=눈 V3
+MOD_EYES_V3_DESC=최신 신경 이식형
+	시각 장치.
+	야간에도 완벽한
+	시야를 확보하며
+	조준과 거리 측정,
+	위협 식별을
+	지원한다.
+MOD_BRAIN_V1=뇌 V1
+MOD_BRAIN_V1_DESC=신경 강화 장치.
+	뇌간의 반응
+	시간을 단축한다.
+MOD_BRAIN_V2=뇌 V2
+MOD_BRAIN_V2_DESC=중추 신경 보조기.
+	기초 신경 기능
+	대부분을 대신
+	처리해 뇌가
+	복잡한 판단에
+	집중하게 한다.
+MOD_BRAIN_V3=뇌 V3
+MOD_BRAIN_V3_DESC=군용 장치를 개량한
+	대뇌 증폭기.
+	컴퓨넷에 접속해
+	방대한 전술 정보를
+	활용할 수 있다.
+
+RESEARCH_AUTOMATIC=자동화기
+RESEARCH_HEAVY=중화기
+RESEARCH_ASSAULT=돌격 화기
+RESEARCH_MISC=기타 장비
+
+WEAPON_PERSUADERTRON=정신 지배기
+WEAPON_PISTOL=권총
+WEAPON_MINI_GUN=미니건
+WEAPON_FLAMER=화염방사기
+WEAPON_LONG_RANGE=장거리 소총
+WEAPON_ENERGY_SHIELD=에너지 실드
+WEAPON_UZI=우지
+WEAPON_LASER=레이저
+WEAPON_GAUSS_GUN=가우스 건
+WEAPON_SHOTGUN=산탄총
+WEAPON_MEDIKIT=구급 키트
+WEAPON_SCANNER=스캐너
+WEAPON_ACCESS_CARD=출입 카드
+WEAPON_TIME_BOMB=시한폭탄
+
+GOAL_PERSUADE=대상 포섭
+GOAL_ASSASSINATE=표적 암살
+GOAL_PROTECT=대상 보호
+GOAL_TAKE_WEAPON=목표 장비 확보
+GOAL_ELIMINATE_POLICE=경찰 전원 제거
+GOAL_ELIMINATE_AGENTS=적 요원 전원 제거
+GOAL_DESTROY_VEHICLE=목표 차량 파괴
+GOAL_USE_VEHICLE=목표 차량 운전
+GOAL_EVACUATE=철수 지점 집결
+
+HINT_GOING=이동 중
+HINT_OBSERVING=감시 중
+HINT_PICKUP_WEAPON=장비 줍는 중
+HINT_HIT_BY_BULLET=피격
+HINT_MISSION_FAILED=임무 실패
+HINT_MISSION_COMPLETE=임무 완료
+HINT_PRESS_SPACE=스페이스로 계속
+HINT_FOLLOW=따라가기
+HINT_HIT_BY_CAR=차량에 치임
+HINT_ON_FIRE=불이 붙음
+HINT_DROP_WEAPON=장비 내려놓기
+
+GAME_PAUSED=일시 정지
