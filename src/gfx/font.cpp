@@ -29,6 +29,81 @@
 #include "cp437.h"
 
 #include <stdlib.h>
+#include <fstream>
+#include <vector>
+
+namespace {
+const int firstHangul = 0xac00;
+const int lastHangul = 0xd7a3;
+const int syllables = lastHangul - firstHangul + 1;
+
+// Galmuri11 and 14 (SIL OFL, data/lang/Galmuri-OFL.md). Each row is two
+// bytes, most significant pixel first. Load only on first Korean text.
+struct HangulFont {
+    uint8 rows[syllables * (11 + 14)][2];
+    bool loaded;
+
+    HangulFont() {
+        std::ifstream file(File::dataFullPath("lang/hangul.bin").c_str(), std::ios::binary);
+        file.read(reinterpret_cast<char *>(rows), sizeof(rows));
+        loaded = file.good();
+        if (!loaded)
+            fprintf(stderr, "Cannot read lang/hangul.bin\n");
+    }
+};
+
+int hangulAdvance(int height) {
+    return height >= 22 ? 24 : (height >= 14 ? 16 : 12);
+}
+
+// The DOS fonts use the full width of 'A' for a space. That leaves
+// gaps wider than a syllable in Korean, especially in briefing text.
+bool hasHangul(const char *text, bool dos) {
+    if (!dos) {
+        for (auto c = reinterpret_cast<const unsigned char *>(text); *c; ++c)
+            if (*c >= 0xea && *c <= 0xed)
+                return true;
+    }
+    return false;
+}
+
+int spaceAdvance(Sprite *a, int sc, const char *text, bool dos) {
+    if (hasHangul(text, dos)) return hangulAdvance(a->height() * sc) / 3;
+    return (a->width() - 1) * sc;
+}
+
+// Use the same palette as the current sprite set (including highlights).
+uint8 inkColor(Sprite *sample) {
+    std::vector<uint8> pixels(sample->width() * sample->height());
+    sample->data(&pixels[0]);
+    for (size_t i = 0; i < pixels.size(); ++i)
+        if (pixels[i] != 255)
+            return pixels[i];
+    return 252;
+}
+
+int drawHangul(int x, int y, int code, int height, uint8 ink, bool menu = false) {
+    static const HangulFont font;
+    const int advance = hangulAdvance(height);
+    const int scale = advance == 24 ? 2 : 1;
+    const int glyphSize = advance == 16 ? 14 : 11;
+    const int start = (glyphSize == 14 ? syllables * 11 : 0) + (code - firstHangul) * glyphSize;
+    y += (height - glyphSize * scale) / 2;
+    for (int shadow = menu ? 1 : 0; shadow >= 0; --shadow) {
+        for (int j = 0; j < glyphSize; ++j) {
+            const uint8 *row = font.rows[start + j];
+            for (int i = 0; i < glyphSize; ++i) {
+                bool pixel = font.loaded ? (row[i / 8] & (128 >> (i % 8))) != 0
+                                         : i == 0 || j == 0 || i == glyphSize-1 || j == glyphSize-1;
+                if (pixel)
+                    g_Screen.drawRect(x + i * scale + shadow, y + j * scale + shadow,
+                                      scale, scale, shadow ? 0 : ink);
+            }
+        }
+    }
+    return advance;
+}
+}
 
 FontRange::FontRange()
 {
@@ -92,7 +167,7 @@ FontRange::FontRange(const std::string& valid_chars)
     }
 }
 
-unsigned char Font::decode(const unsigned char * &c, bool dos)
+int Font::decode(const unsigned char * &c, bool dos)
 {
     if (dos) {
         if (*c == '\0') return 0;
@@ -102,7 +177,8 @@ unsigned char Font::decode(const unsigned char * &c, bool dos)
     }
 
     int wc = decodeUTF8(c);
-    if (wc > (int)sizeof(cp437)) return 0xff; // out-of-range
+    if (wc >= firstHangul && wc <= lastHangul) return wc;
+    if (wc < 0 || wc >= (int)sizeof(cp437)) return 0xff;
     if (wc == 0) return 0;
     unsigned char value = cp437[wc];
     if (value == 0) return 0xff;
@@ -189,13 +265,19 @@ void Font::drawText(int x, int y, const char *text, bool dos, bool x2) {
     int sc = x2 ? 2 : 1;
     int ox = x;
     const unsigned char *c = (const unsigned char *)text;
-    for (unsigned char cc = decode(c, dos); cc; cc = decode(c, dos)) {
+    int ink = -1;
+    for (int cc = decode(c, dos); cc; cc = decode(c, dos)) {
+        if (cc >= firstHangul) {
+            if (ink < 0) ink = inkColor(getSprite('A'));
+            x += drawHangul(x, y, cc, hangulHeight(x2), ink);
+            continue;
+        }
         if (cc == 0xff) {
             // invalid utf8 code, skip it.
             continue;
         }
         if (cc == ' ') {
-            x += getSprite('A')->width() * sc - sc;
+            x += spaceAdvance(getSprite('A'), sc, text, dos);
             continue;
         }
         if (cc == '\n') {
@@ -224,13 +306,17 @@ int Font::textWidth(const char *text, bool dos, bool x2) {
     int sc = x2 ? 2 : 1;
     int x = 0;
     const unsigned char *c = (const unsigned char *)text;
-    for (unsigned char cc = decode(c, dos); cc; cc = decode(c, dos)) {
+    for (int cc = decode(c, dos); cc; cc = decode(c, dos)) {
+        if (cc >= firstHangul) {
+            x += hangulAdvance(hangulHeight(x2));
+            continue;
+        }
         if (cc == 0xff) {
             // invalid utf8 code, skip it.
             continue;
         }
         if (cc == ' ') {
-            x += getSprite('A')->width() * sc - sc;
+            x += spaceAdvance(getSprite('A'), sc, text, dos);
             continue;
         }
         Sprite *s = getSprite(cc);
@@ -246,9 +332,20 @@ int Font::textHeight(bool x2) {
     return getSprite('A')->height() * sc;
 }
 
+// SIZE_1 and SIZE_2 both have seven-pixel Latin capitals, but only
+// SIZE_1 is used in the tightly spaced 12-pixel inventory rows.
+int Font::hangulHeight(bool x2) {
+    Sprite *a = getSprite('A');
+    return x2 && a->width() <= 5 ? 12 : textHeight(x2);
+}
+
 // returns true if given code point is printable with the font
 bool Font::isPrintable(uint16 unicode) {
-    return unicode != 0;
+    if (unicode == ' ' || (unicode >= firstHangul && unicode <= lastHangul))
+        return true;
+    // Text fields capitalize Latin letters before storing them.
+    if (unicode >= 'a' && unicode <= 'z') unicode -= 'a' - 'A';
+    return unicode < sizeof(cp437) && cp437[unicode] && range_.in_range(cp437[unicode]);
 }
 
 MenuFont::MenuFont() : Font() {
@@ -281,22 +378,42 @@ void MenuFont::drawText(int x, int y, bool dos, const char *text, bool highlight
     int ox = x;
     const unsigned char *c = (const unsigned char *)text;
     Sprite *pDef = getSprite('A', false);
-    for (unsigned char cc = decode(c, dos); cc; cc = decode(c, dos)) {
+    // Bright green and near-white in mselect.pal. The first non-transparent
+    // pixel of a Latin sprite is often its dark outline.
+    const uint8 ink = highlighted ? 205 : 252;
+    const bool korean = hasHangul(text, dos);
+    int lineHeight = textHeight() - sc;
+    for (int cc = decode(c, dos); cc; cc = decode(c, dos)) {
+        if (cc >= firstHangul) {
+            x += drawHangul(x, y, cc, hangulHeight(x2), ink, true);
+            if (lineHeight < hangulAdvance(hangulHeight(x2))) lineHeight = hangulAdvance(hangulHeight(x2));
+            continue;
+        }
         if (cc == 0xff) {
             // invalid utf8 code, skip it.
             continue;
         }
         if (cc == ' ') {
-            x += pDef->width() * sc - sc;
+            x += spaceAdvance(pDef, sc, text, dos);
             continue;
         }
         if (cc == '\n') {
             x = ox;
-            y += textHeight() - sc;
+            y += lineHeight;
             continue;
         }
         Sprite *s = getSprite(cc, highlighted);
         if (s) {
+            // Match Korean punctuation to the text ink and baseline while
+            // retaining the sprite advance used by textWidth().
+            if (korean && (cc == '.' || cc == ':' || cc == ',')) {
+                const int bottom = y + hangulHeight(x2) - sc;
+                g_Screen.drawRect(x + 1, bottom - (cc == ':' ? sc : 0), sc, sc, ink);
+                if (cc == ':') g_Screen.drawRect(x + 1, bottom - 4 * sc, sc, sc, ink);
+                if (cc == ',') g_Screen.drawRect(x, bottom + sc - 1, 1, 1, ink);
+                x += s->width() * sc - sc;
+                continue;
+            }
             int y_offset = 0;
             if (cc == ':')
                 y_offset = sc;
@@ -328,14 +445,18 @@ void GameFont::drawText(int x, int y, const char *text, uint8 toColor) {
     uint8 fromColor = 252;
     const unsigned char *c = (const unsigned char *)text;
     Sprite *pDef = getSprite('A');
-    for (unsigned char cc = decode(c, false); cc; cc = decode(c, false)) {
+    for (int cc = decode(c, false); cc; cc = decode(c, false)) {
+        if (cc >= firstHangul) {
+            x += drawHangul(x, y, cc, textHeight(false), toColor);
+            continue;
+        }
         if (cc == 0xff) {
             // invalid utf8 code, skip it.
             continue;
         }
         if (cc == ' ') {
             // If char is a space, only move the drawing origin to the left
-            x += pDef->width() * sc - sc;
+            x += spaceAdvance(pDef, sc, text, false);
             continue;
         }
         if (cc == '\n') {

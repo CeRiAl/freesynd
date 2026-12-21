@@ -27,6 +27,10 @@
 #include "core/missionbriefing.h"
 #include "map.h"
 
+#include "utils/configfile.h"
+#include "utils/file.h"
+#include "utils/utf8.h"
+
 const int MissionBriefing::kMaxInfos = MAX_INFOS;
 const int MissionBriefing::kMaxEnht = MAX_ENHT;
 
@@ -46,6 +50,25 @@ MissionBriefing::MissionBriefing() {
 
 MissionBriefing::~MissionBriefing() {
     delete p_minimap_;
+}
+
+void MissionBriefing::loadKoreanText(int mission) {
+    std::string translated[MAX_INFOS];
+    try {
+        const ConfigFile file(File::dataFullPath("lang/briefings.ko"));
+        for (int i = 0; i <= i_nb_infos_; ++i) {
+            char key[32];
+            snprintf(key, sizeof(key), "M%02d_%d", mission, i);
+            std::string &body = translated[i];
+            if (!file.readInto(body, key) || body.empty() || !utf8::is_valid(body.begin(), body.end()))
+                return;
+            body += "\n\n";
+        }
+    } catch (const ConfigFile::file_not_found &) {
+        return;
+    }
+    for (int i = 0; i <= i_nb_infos_; ++i) a_briefing_[i].swap(translated[i]);
+    utf8_ = true;
 }
 
 /*!

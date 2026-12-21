@@ -38,13 +38,16 @@ ResearchMenu::ResearchMenu(MenuManager * m):Menu(m, fs_game_menus::kMenuIdResear
     pSelectedRes_ = NULL;
     pResForGraph_ = NULL;
 
-    addStatic(228, 35, "#RES_TITLE", FontManager::SIZE_4, false);          //Title
+    if (g_Ctx.currLanguage() == AppContext::KOREAN)
+        addStatic(85, 35, 545, "#RES_TITLE", FontManager::SIZE_4, false);
+    else
+        addStatic(228, 35, "#RES_TITLE", FontManager::SIZE_4, false);
     txtTimeId_ = addStatic(500, 9, "", FontManager::SIZE_2, true);     // Time
     moneyTxtId_ = addStatic(500, 87, 128, "0", FontManager::SIZE_2, true);     // Money
 
     modsButId_ = addToggleAction(16, 290, 129, 25, "#MENU_MODS_BUT", FontManager::SIZE_2, tab_ == TAB_MODS);
     equipButId_ = addToggleAction(16, 318, 129, 25,  "#MENU_EQUIP_BUT", FontManager::SIZE_2, tab_ == TAB_EQUIPS);
-    addOption(16, 346, 129, 25,  "#MENU_ACC_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdSelect);
+    addOption(16, 346, 129, 25, "#MENU_SQUAD_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdSelect);
     addOption(500, 347,  128, 25, "#MENU_MAIN_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdMain);
 
     pFieldEquipLBox_ = addListBox(20, 84,  122, 120, tab_ == TAB_EQUIPS);
@@ -195,24 +198,24 @@ void ResearchMenu::drawSelectedWeaponInfos(int x, int y) {
     char tmp[100];
 
     getMenuFont(FontManager::SIZE_1)->drawText(x, y, pSelectedWeapon_->getName(), false);
-    sprintf(tmp, "COST   :%d", pSelectedWeapon_->cost());
+    snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("SELECT_WPN_COST").c_str(), pSelectedWeapon_->cost());
     getMenuFont(FontManager::SIZE_1)->drawText(x, y + 12, tmp, false);
     y += 24;
 
     if (pSelectedWeapon_->ammo() >= 0) {
-        sprintf(tmp, "AMMO   :%d", pSelectedWeapon_->ammo());
+        snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("SELECT_WPN_AMMO").c_str(), pSelectedWeapon_->ammo());
         getMenuFont(FontManager::SIZE_1)->drawText(x, y, tmp, false);
         y += 12;
     }
 
     if (pSelectedWeapon_->range() >= 0) {
-        sprintf(tmp, "RANGE  :%d", pSelectedWeapon_->range());
+        snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("SELECT_WPN_RANGE").c_str(), pSelectedWeapon_->range());
         getMenuFont(FontManager::SIZE_1)->drawText(x, y, tmp, false);
         y += 12;
     }
 
     if (pSelectedWeapon_->damagePerShot() >= 0 && pSelectedWeapon_->ammo() >= 0) {
-        sprintf(tmp, "SHOT   :%d", pSelectedWeapon_->damagePerShot());
+        snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("RES_DAMAGE").c_str(), pSelectedWeapon_->damagePerShot());
         getMenuFont(FontManager::SIZE_1)->drawText(x, y, tmp, false);
         y += 12;
     }
@@ -222,7 +225,7 @@ void ResearchMenu::drawSelectedModInfos(int x, int y)
 {
     getMenuFont(FontManager::SIZE_1)->drawText(x, y, pSelectedMod_->getName(), false);
     char tmp[100];
-    sprintf(tmp, "COST   :%d", pSelectedMod_->cost());
+    snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("SELECT_WPN_COST").c_str(), pSelectedMod_->cost());
     getMenuFont(FontManager::SIZE_1)->drawText(504, y + 14, tmp, false);
     getMenuFont(FontManager::SIZE_1)->drawText(504, y + 28, pSelectedMod_->desc(), false);
 }

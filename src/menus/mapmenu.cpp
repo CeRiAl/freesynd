@@ -29,6 +29,7 @@
 
 #include "utils/file.h"
 #include "menus/mapmenu.h"
+#include "appcontext.h"
 #include "menus/gamemenuid.h"
 #include "core/gamesession.h"
 #include "gfx/screen.h"
@@ -122,15 +123,16 @@ mapblk_data_(NULL), select_tick_count_(0) {
     txtCountryId_ = addStatic(188, 312, 270, "", FontManager::SIZE_1,
         true);
     // Pop label
-    addStatic(194, 332, "#MAP_POP", FontManager::SIZE_2, true);
+    const auto labelSize = g_Ctx.currLanguage() == AppContext::KOREAN ? FontManager::SIZE_1 : FontManager::SIZE_2;
+    addStatic(194, 332, "#MAP_POP", labelSize, true);
     // Pop value
     txtPopId_ = addStatic(268, 332, "", FontManager::SIZE_1, true);
     // Tax label
-    addStatic(194, 346, "#MAP_TAX", FontManager::SIZE_2, true);
+    addStatic(194, 346, "#MAP_TAX", labelSize, true);
     // Tax value
     txtTaxValueId_ = addStatic(268, 346, "", FontManager::SIZE_1, true);
     // Own label
-    txtOwnLblId_ = addStatic(194, 360, "#MAP_OWN", FontManager::SIZE_2, true);
+    txtOwnLblId_ = addStatic(194, 360, "#MAP_OWN", labelSize, true);
     // Own status
     txtOwnId_ = addStatic(268, 360, "", FontManager::SIZE_1, true);
 

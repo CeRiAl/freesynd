@@ -6,6 +6,7 @@
 #include "gfx/screen.h"
 #include "utils/utf8.h"
 #include "appcontext.h"
+#include "system.h"
 
 int Widget::widgetCnt = 0;
 
@@ -357,12 +358,17 @@ void ListBox::handleModelChanged() {
     redraw();
 }
 
-//! Draw the widget on screen
+int ListBox::rowHeight() {
+    if (g_Ctx.currLanguage() != AppContext::KOREAN || labels_.empty()) return 12;
+    const int available = getHeight() / (int)labels_.size();
+    return available >= 16 ? 16 : (available >= 12 ? available : 12);
+}
+
 void ListBox::draw() {
     int i=0;
     for (std::list < std::string >::iterator it = labels_.begin();
          it != labels_.end(); it++, i++) {
-             pFont_->drawText(getX(), getY() + i * 12, (*it).c_str(), focusedLine_ == i);
+             pFont_->drawText(getX(), getY() + i * rowHeight(), (*it).c_str(), focusedLine_ == i);
     }
 }
 
@@ -370,7 +376,7 @@ void ListBox::handleMouseMotion(int x, int y, int state, const int modKeys) {
     
     if (pModel_) {
         // Gets the line pointed by the mouse
-        unsigned int i = (y - getY()) / 12;
+        unsigned int i = (y - getY()) / rowHeight();
         if (i < pModel_->size()) {
             if (pModel_->getElement(i)) {
                 // If line contains something, highlight it
@@ -417,9 +423,7 @@ TeamListBox::TeamListBox(Menu *peer, int x, int y, int width, int height, MenuFo
     xUnderline_ = (x + x + width) / 2  - lUnderline_ / 2;
     yUnderline_ = y + pFont_->textHeight();
     yOrigin_ = yUnderline_ + 2;
-    for (int i=0; i<4; i++) {
-        squadLines_[i] = i;
-    }
+    clearSquadLines();
 
     g_Ctx.getMessage("MENU_LB_EMPTY", emptyLbl_);
 }
@@ -435,19 +439,24 @@ void TeamListBox::draw() {
     pTitle_->draw();
     g_Screen.drawRect(xUnderline_, yUnderline_, lUnderline_, 2, 252);
 
+    // The dark Latin sprites are much dimmer than Korean empty-slot labels.
+    const bool korean = g_Ctx.currLanguage() == AppContext::KOREAN;
     int i=0;
     for (std::list < std::string >::iterator it = labels_.begin();
          it != labels_.end(); it++, i++) {
              if ((*it).size() != 0) {
+                 const bool bright = korean || focusedLine_ == i;
+                 if (korean && focusedLine_ == i)
+                     g_Screen.drawRect(getX(), yOrigin_ + i * 12, getWidth(), 12, fs_cmn::kColorDarkGreen);
                  for (int ln=0; ln<4; ln++) {
                      if (squadLines_[ln] ==  i) {
                         char tmp[5];
                         sprintf(tmp, "%d", ln+1);
-                        pFont_->drawText(getX(), yOrigin_ + i * 12, tmp, focusedLine_ == i);
+                        pFont_->drawText(getX(), yOrigin_ + i * 12, tmp, bright);
                         break;
                      }
                  }
-                 pFont_->drawText(getX() + LINE_OFFSET, yOrigin_ + i * 12, (*it).c_str(), focusedLine_ == i);
+                 pFont_->drawText(getX() + LINE_OFFSET, yOrigin_ + i * 12, (*it).c_str(), bright);
              } else {
                  pFont_->drawText(getX() + LINE_OFFSET, yOrigin_ + i * 12, emptyLbl_.c_str(), focusedLine_ == i);
              }
@@ -478,6 +487,10 @@ void TeamListBox::handleMouseMotion(int x, int y, int state, const int modKeys) 
             focusedLine_ = -1;
         }
     }
+}
+
+void TeamListBox::clearSquadLines() {
+    for (auto &line : squadLines_) line = -1;
 }
 
 void TeamListBox::setSquadLine(int squadSlot, unsigned int line) {
@@ -524,6 +537,7 @@ void TextField::draw() {
 }
 
 void TextField::handleCaptureGained() {
+    g_System.setTextInput(true);
     isInEdition_ = true;
     // by default set the caret at the end of the text
     char src[100];
@@ -537,6 +551,7 @@ void TextField::handleCaptureGained() {
 }
 
 void TextField::handleCaptureLost() {
+    g_System.setTextInput(false);
     isInEdition_ = false;
     caretPosition_ = 0;
     setHighlighted(false);
@@ -608,6 +623,8 @@ void TextField::handleDelete() {
 
 // Insert new character at caret position
 void TextField::handleCharacter(Key key) {
+    // Leading '#' is reserved for language keys by MenuText::updateText.
+    if (caretPosition_ == 0 && key.unicode == '#') return;
     // Key can be displayed -> insert it at the caret position
     char src[100];
     size_t size = text_.getText().size();
@@ -615,7 +632,9 @@ void TextField::handleCharacter(Key key) {
     memcpy(src, text_.getText().c_str(), size);
     char *itSrc = src;
     size_t nbCdpt = utf8::distance(src, src + size);
-    if (nbCdpt < maxSize_) {
+    // Saved names have fixed byte capacities, including when entered via an IME.
+    const size_t bytes = key.unicode < 128 ? 1 : (key.unicode < 2048 ? 2 : 3);
+    if (size + bytes <= maxSize_ && size + bytes < sizeof(src)) {
         char tmp[100];
         char *itDst = tmp;
         memset(tmp, 0, 100);

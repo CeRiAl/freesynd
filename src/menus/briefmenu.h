@@ -29,6 +29,7 @@
 #define BRIEFMENU_H
 
 #include "menus/minimaprenderer.h"
+#include <vector>
 
 class MissionBriefing;
 
@@ -54,7 +55,7 @@ protected:
     static const int kMiniMapWidth;
     static const int kMiniMapHeight;
     /*! Number of line on a briefing page.*/
-    static const int kMaxLinePerPage;
+    int linesPerPage_;
 
     void updateClock();
     void redrawMiniMap();
@@ -67,7 +68,7 @@ protected:
     //! Renders the current page of briefing
     void render_briefing_text();
     //! Update the current briefing page
-    void update_briefing_text();
+    void update_briefing_text(bool showNewInfo = false);
     //! Convenience methode to read a word in the briefing text
     bool read_next_word(std::string & brief, std::string & line);
 
@@ -76,10 +77,7 @@ protected:
      * Index of the first line in the briefing text to display
      */
     int start_line_;
-    /*!
-     * This array stores only the lines that are currently displayed.
-     */
-    std::string *a_page_;
+    std::vector<std::string> lines_;
     /*! Id of the text widget for time.*/
     int txtTimeId_;
     /*! Id of the text widget for money.*/

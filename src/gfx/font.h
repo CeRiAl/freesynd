@@ -67,7 +67,9 @@ public:
     bool isPrintable(uint16 unicode);
 
 protected:
-    static unsigned char decode(const unsigned char * &c, bool dos);
+    int hangulHeight(bool x2);
+    // CP437 sprite index or a Unicode Hangul syllable.
+    static int decode(const unsigned char * &c, bool dos);
     static int decodeUTF8(const unsigned char * &c);
     virtual Sprite *getSprite(unsigned char dos_char);
 

@@ -35,15 +35,19 @@ MainMenu::MainMenu(MenuManager * m):Menu(m, fs_game_menus::kMenuIdMain, fs_game_
     isCachable_ = false;
     addStatic(0, 40, g_Screen.gameScreenWidth(), "#MAIN_TITLE", FontManager::SIZE_4, false);
 
-    int id = addOption(201, 130, 300, 25, "#MAIN_CONF", FontManager::SIZE_3, fs_game_menus::kMenuIdConf, true, false);
+    // Leave a gap after the F-key legends baked into the menu artwork.
+    const bool korean = g_Ctx.currLanguage() == AppContext::KOREAN;
+    const int left = korean ? 214 : 201;
+    const auto size = korean ? FontManager::SIZE_4 : FontManager::SIZE_3;
+    int id = addOption(left, 130, 501-left, 25, "#MAIN_CONF", size, fs_game_menus::kMenuIdConf, true, false);
     registerHotKey(KFC_F1, id);
-    id = addOption(201, 164, 300, 25, "#MAIN_BEGIN", FontManager::SIZE_3, fs_game_menus::kMenuIdMap, true, false);
+    id = addOption(left, 164, 501-left, 25, "#MAIN_BEGIN", size, fs_game_menus::kMenuIdMap, true, false);
     registerHotKey(KFC_F2, id);
-    id = addOption(201, 198, 300, 25, "#MAIN_LOAD_SAVE", FontManager::SIZE_3, fs_game_menus::kMenuIdLdSave, true, false);
+    id = addOption(left, 198, 501-left, 25, "#MAIN_LOAD_SAVE", size, fs_game_menus::kMenuIdLdSave, true, false);
     registerHotKey(KFC_F3, id);
-    resetButId_ = addOption(201, 232, 300, 25, "#MAIN_RESET", FontManager::SIZE_3, fs_game_menus::kMenuIdMain, true, false);
+    resetButId_ = addOption(left, 232, 501-left, 25, "#MAIN_RESET", size, fs_game_menus::kMenuIdMain, true, false);
     registerHotKey(KFC_F4, resetButId_);
-    quitButId_ = addOption(201, 266, 300, 25, "#MAIN_QUIT", FontManager::SIZE_3, MENU_NO_MENU, true, false);
+    quitButId_ = addOption(left, 266, 501-left, 25, "#MAIN_QUIT", size, MENU_NO_MENU, true, false);
     registerHotKey(KFC_F5, quitButId_);
 }
 

@@ -56,7 +56,7 @@ cur_agent_(0), tick_count_(0), rnd_(0), sel_all_(false)
     teamButId_ = addToggleAction(16, 262, 129, 25, "#SELECT_TEAM_BUT", FontManager::SIZE_2, false);
     modsButId_ = addToggleAction(16, 290, 129, 25, "#MENU_MODS_BUT", FontManager::SIZE_2, false);
     equipButId_ = addToggleAction(16, 318, 129, 25, "#MENU_EQUIP_BUT", FontManager::SIZE_2, true);
-    acceptButId_ = addOption(16, 346, 129, 25, "#MENU_ACC_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdLoading);
+    acceptButId_ = addOption(16, 346, 129, 25, "#MENU_DEPLOY_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdLoading);
     addOption(500, 347,  128, 25, "#MENU_MAIN_BUT", FontManager::SIZE_2, fs_game_menus::kMenuIdMain);
 
     // Team list
@@ -349,7 +349,7 @@ void SelectMenu::drawSelectedModInfos(int x, int y)
 
     getMenuFont(FontManager::SIZE_1)->drawText(x, y, pSelectedMod_->getName(), true);
     char tmp[100];
-    sprintf(tmp, "COST   :%d", pSelectedMod_->cost());
+    snprintf(tmp, sizeof(tmp), "%s :%d", getMessage("SELECT_WPN_COST").c_str(), pSelectedMod_->cost());
     getMenuFont(FontManager::SIZE_1)->drawText(504, y + 14, tmp, true);
     getMenuFont(FontManager::SIZE_1)->drawText(504, y + 28, pSelectedMod_->desc(), true);
 }
@@ -370,6 +370,7 @@ void SelectMenu::handleShow() {
         getStatic(txtAgentId_)->setText("");
     }
 
+    pTeamLBox_->clearSquadLines();
     for (int iAgnt=0; iAgnt<AgentManager::MAX_AGENT; iAgnt++) {
         Agent *pAgentFromCryo = g_gameCtrl.agents().agent(iAgnt);
         pTeamLBox_->setSquadLine(g_gameCtrl.agents().getSquadSlotForAgent(pAgentFromCryo), iAgnt);
