@@ -368,10 +368,10 @@ bool ResearchManager::loadFromFile(PortableFile &infile, const FormatVersion& v)
         }
 
         Research *pRes = loadResearch(mt, mv);
-        pRes->loadFromFile(infile, Research::MODS, v);
         if (pRes == NULL) {
             return false;
         }
+        pRes->loadFromFile(infile, Research::MODS, v);
         availableModsSearch_.add(pRes);
     }
 
@@ -428,10 +428,11 @@ bool ResearchManager::loadFromFile(PortableFile &infile, const FormatVersion& v)
         }
 
         Research *pRes = loadResearch(wt);
-        pRes->loadFromFile(infile, Research::EQUIPS, v);
         if (pRes == NULL) {
             return false;
         }
+        Weapon *weapon = g_gameCtrl.weaponManager().getWeapon(wt);
+        pRes->loadFromFile(infile, Research::EQUIPS, v, weapon->getName());
         availableWeaponsSearch_.add(pRes);
     }
 

@@ -23,6 +23,17 @@
 
 #include "research.h"
 
+namespace {
+const size_t savedNameSize = 15;
+
+std::string savedName(const std::string &name) {
+    size_t end = savedNameSize;
+    while (end && end < name.size() && (name[end] & 0xc0) == 0x80)
+        --end;
+    return name.substr(0, end);
+}
+}
+
 int Research::researchCnt = 1;
 
 /*! This is a list of multiplicator to compute current funding 
@@ -209,8 +220,8 @@ bool Research::saveToFile(PortableFile &file) {
     // id
     file.write32(id_);
 
-    // Research name : 15 characters max, nul-padded
-    file.write_string(name_, 15);
+    // The save format reserves 15 bytes, not 15 Unicode characters.
+    file.write_string(savedName(name_), savedNameSize);
             
     // Current funding
     file.write32(currFunding_);
@@ -233,12 +244,19 @@ bool Research::saveToFile(PortableFile &file) {
     return true;
 }
 
-bool Research::loadFromFile(PortableFile &infile, EResType type, const FormatVersion& v) {
+bool Research::loadFromFile(PortableFile &infile, EResType type, const FormatVersion& v,
+                            const std::string &weaponName) {
     // id
     id_ = infile.read32();
 
-    // name
-    name_ = infile.read_string(15, true);
+    // A discovered weapon replaces the generic research label. Recover
+    // long names from both complete prefixes and older mid-syllable cuts.
+    const std::string saved = infile.read_string(savedNameSize, true);
+    if (weaponName.size() > savedNameSize &&
+        (saved == savedName(weaponName) || saved == weaponName.substr(0, savedNameSize)))
+        name_ = weaponName;
+    else
+        name_ = saved;
 
     // current funding
     currFunding_ = infile.read32();
