@@ -56,6 +56,9 @@ void AppContext::setLanguage(FS_Lang lang) {
         case GERMAN:
             filename.append("german.lng");
             break;
+        case KOREAN:
+            filename.append("korean.lng");
+            break;
         default:
             filename.append("english.lng");
             lang = ENGLISH;

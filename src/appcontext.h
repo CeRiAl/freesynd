@@ -43,7 +43,8 @@ public:
         ENGLISH = 0,
         FRENCH = 1,
         ITALIAN = 2,
-        GERMAN = 3
+        GERMAN = 3,
+        KOREAN = 4
     };
 
     AppContext();
@@ -51,6 +52,7 @@ public:
 
     bool isFullScreen() { return fullscreen_; }
     void setFullScreen(bool isFull) { fullscreen_ = isFull; }
+    int windowScale = 2;
 
     bool isPlayIntro() { return playIntro_; }
     void setPlayIntro(bool doPlay) { playIntro_ = doPlay; }

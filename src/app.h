@@ -125,7 +125,7 @@ private:
     bool readConfiguration();
 
     //! Tests Syndicate original data for existence and correctness
-    bool testOriginalData();
+    bool testOriginalData(bool force = false);
 
     //! Sets the intro flag to false in the config file
     void updateIntroFlag();

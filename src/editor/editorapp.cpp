@@ -175,6 +175,7 @@ bool EditorApp::readConfiguration() {
         string origDataDir;
         string ourDataDir;
         context_->setFullScreen(conf.read("fullscreen", false));
+        context_->windowScale = conf.read("window_scale", 2);
         context_->setTimeForClick(conf.read("time_for_click", 80));
         bool origDataDirFound = conf.readInto(origDataDir, "data_dir");
         bool ourDataDirFound = conf.readInto(ourDataDir, "freesynd_data_dir");
@@ -216,6 +217,9 @@ bool EditorApp::readConfiguration() {
                 break;
             case 3:
                 context_->setLanguage(AppContext::GERMAN);
+                break;
+            case 4:
+                context_->setLanguage(AppContext::KOREAN);
                 break;
             default:
                 context_->setLanguage(AppContext::ENGLISH);
@@ -351,7 +355,7 @@ bool EditorApp::initialize(const std::string& iniPath) {
     }
 
     LOG(Log::k_FLG_INFO, "EditorApp", "initialize", ("initializing system..."))
-    if (!system_->initialize(context_->isFullScreen())) {
+    if (!system_->initialize(context_->isFullScreen(), context_->windowScale)) {
         return false;
     }
 
